@@ -7,11 +7,13 @@ import {
 } from "../src/extractor";
 
 describe("Defuddle Extractor Module", () => {
-  it("keeps the extraction marker aligned with the pinned Defuddle dependency", () => {
-    const packageJson = JSON.parse(readFileSync("package.json", "utf8")) as {
-      dependencies: { defuddle: string };
+  it("records the installed Defuddle version in extraction metadata", () => {
+    const installed = JSON.parse(
+      readFileSync("node_modules/defuddle/package.json", "utf8"),
+    ) as {
+      version: string;
     };
-    expect(packageJson.dependencies.defuddle).toBe(DEFUDDLE_VERSION);
+    expect(DEFUDDLE_VERSION).toBe(installed.version);
   });
 
   it("converts formatted content to clean plain text", () => {
