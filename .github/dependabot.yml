@@ -10,7 +10,7 @@ version: 2
 
 updates:
   # Root pnpm workspace: extension runtime + dev dependencies.
-  - package-ecosystem: npm_and_yarn
+  - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
@@ -31,7 +31,7 @@ updates:
     open-pull-requests-limit: 10
 
   # Dagger CI module ships its own package.json under ci/.
-  - package-ecosystem: npm_and_yarn
+  - package-ecosystem: npm
     directory: /ci
     schedule:
       interval: weekly
