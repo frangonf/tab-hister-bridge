@@ -38,6 +38,12 @@ updates:
       day: monday
     cooldown:
       default-days: 7
+    ignore:
+      # Dagger's TypeScript SDK uses the TypeScript 6 compiler API.
+      # Remove this rule when the pinned Dagger SDK supports TypeScript 7.
+      - dependency-name: typescript
+        versions:
+          - "^7.0.0"
     commit-message:
       prefix: "ci(deps)"
     groups:
