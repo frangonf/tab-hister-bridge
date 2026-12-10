@@ -1,6 +1,7 @@
 import Defuddle from "defuddle";
+import packageJson from "../package.json" with { type: "json" };
 
-export const DEFUDDLE_VERSION = "0.19.4";
+export const DEFUDDLE_VERSION = packageJson.dependencies.defuddle;
 
 export interface ExtractedPage {
   title: string;
