@@ -31,6 +31,6 @@
   },
   "license": "MIT",
   "dependencies": {
-    "defuddle": "0.19.4"
+    "defuddle": "0.19.13"
   }
 }
