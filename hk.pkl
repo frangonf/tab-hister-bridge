@@ -1,0 +1,63 @@
+amends "package://github.com/jdx/hk/releases/download/v2.13.0/hk@2.13.0#/Config.pkl"
+
+local prettier = new Step {
+  glob = List(
+    "**/*.css",
+    "**/*.html",
+    "**/*.js",
+    "**/*.json",
+    "**/*.md",
+    "**/*.ts",
+    "**/*.yaml",
+    "**/*.yml",
+  )
+  check = "pnpm prettier --check --ignore-unknown {{files}}"
+  fix = "pnpm prettier --write --ignore-unknown {{files}}"
+}
+
+local oxlint = new Step {
+  glob = List("**/*.js", "**/*.ts")
+  check = "pnpm oxlint --format=default --no-error-on-unmatched-pattern {{files}}"
+  fix = "pnpm oxlint --fix --format=default --no-error-on-unmatched-pattern {{files}}"
+}
+
+local typecheck = new Step {
+  glob = List("src/**/*.ts", "tests/**/*.ts", "scripts/**/*.ts", "*.config.ts", "tsconfig.json")
+  check = "mise run check"
+  exclusive = true
+}
+
+local workflowLint = new Step {
+  glob = List(".github/actionlint.yaml", ".github/workflows/*.yml", ".github/workflows/*.yaml")
+  check = "mise run actions:lint"
+}
+
+local workflowAudit = new Step {
+  glob = List(".github/**/*.yml", ".github/**/*.yaml")
+  check = "mise run actions:audit"
+}
+
+local allSteps = new Mapping<String, Step> {
+  ["prettier"] = prettier
+  ["oxlint"] = oxlint
+  ["typecheck"] = typecheck
+  ["workflow-lint"] = workflowLint
+  ["workflow-audit"] = workflowAudit
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "patch-file"
+    steps = allSteps
+  }
+
+  ["check"] {
+    steps = allSteps
+  }
+
+  ["fix"] {
+    fix = true
+    steps = allSteps
+  }
+}

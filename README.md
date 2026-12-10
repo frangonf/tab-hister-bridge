@@ -51,6 +51,7 @@ When enabled, a background alarm polls Hister for `label:<prefix>:mobile` every 
 mise install
 mise run bridge:install
 mise run tabstash:install
+mise run hooks:install
 ```
 
 `tabstash:install` and `mise run tabstash:build` prepare the Tab Stash checkout (`../tab-stash` by default, overridable with `TABSTASH_DIR`).
@@ -121,30 +122,31 @@ The signing job is gated by the protected `release` environment and requires app
 
 ### Quality gates
 
-| Task                    | Description                                                                                |
-| ----------------------- | ------------------------------------------------------------------------------------------ |
-| `mise run format`       | Write [Prettier](https://prettier.io/) formatting (`fmt` also works)                       |
-| `mise run format-check` | Check formatting (`fmtcheck` also works)                                                   |
-| `mise run lint:oxlint`  | Lint with [oxlint](https://oxc.rs/docs/guide/usage/linter.html), type-aware rules included |
-| `mise run lint:fix`     | Auto-fix oxlint findings                                                                   |
-| `mise run check`        | Type-check with tsc (`typecheck` also works)                                               |
-| `mise run fix`          | Format and auto-fix lint findings                                                          |
-| `mise run lint`         | format-check, oxlint, and typecheck together                                               |
-| `mise run verify`       | `lint` plus unit tests, the pre-PR gate                                                    |
+| Task                     | Description                                                                                               |
+| ------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `mise run format`        | Write [Prettier](https://prettier.io/) formatting (`fmt` also works)                                      |
+| `mise run format-check`  | Check formatting (`fmtcheck` also works)                                                                  |
+| `mise run lint:oxlint`   | Lint with [oxlint](https://oxc.rs/docs/guide/usage/linter.html), type-aware rules included                |
+| `mise run lint:fix`      | Auto-fix oxlint findings                                                                                  |
+| `mise run check`         | Type-check with tsc (`typecheck` also works)                                                              |
+| `mise run fix`           | Format and auto-fix lint findings                                                                         |
+| `mise run lint`          | format-check, oxlint, and typecheck together                                                              |
+| `mise run verify`        | `lint` plus unit tests, the pre-PR gate                                                                   |
+| `mise run hooks:install` | Install [hk](https://hk.jdx.dev/) git hooks: Prettier, oxlint, typecheck, actionlint and zizmor on commit |
 
 ### CI and audits
 
-| Task                        | Description                                                                                       |
-| --------------------------- | ------------------------------------------------------------------------------------------------- |
-| `mise run ci`               | `verify`, audits, and build, all on the host                                                      |
-| `mise run ci:dagger`        | The same checks in a locked Dagger container                                                      |
-| `mise run ci:package`       | Build `web-ext-artifacts/tab-hister-bridge.zip` through Dagger                                    |
-| `mise run release <bump>`   | Validate `patch`, `minor`, or `major`; then tag, push, and watch the protected release            |
-| `mise run actions:lint`     | Lint workflows with [actionlint](https://github.com/rhysd/actionlint)                             |
-| `mise run actions:audit`    | Audit workflows with [zizmor](https://github.com/zizmorcore/zizmor), pedantic and without ignores |
-| `mise run audit:prod`       | Check production dependencies for known vulnerabilities                                           |
-| `mise run audit:all`        | Check all dependencies for known vulnerabilities                                                  |
-| `mise run audit:signatures` | Verify registry signatures for installed packages                                                 |
+| Task                        | Description                                                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `mise run ci`               | `verify`, audits, and build, all on the host                                                                            |
+| `mise run ci:dagger`        | The same checks in a locked Dagger container                                                                            |
+| `mise run ci:package`       | Build `web-ext-artifacts/tab-hister-bridge.zip` through Dagger                                                          |
+| `mise run release <bump>`   | Validate `patch`, `minor`, or `major`; then tag, push, and watch the protected release                                  |
+| `mise run actions:lint`     | Lint workflows with [actionlint](https://github.com/rhysd/actionlint)                                                   |
+| `mise run actions:audit`    | Audit workflows and Dependabot config with [zizmor](https://github.com/zizmorcore/zizmor), pedantic and without ignores |
+| `mise run audit:prod`       | Check production dependencies for known vulnerabilities                                                                 |
+| `mise run audit:all`        | Check all dependencies for known vulnerabilities                                                                        |
+| `mise run audit:signatures` | Verify registry signatures for installed packages                                                                       |
 
 ## Backfill
 
