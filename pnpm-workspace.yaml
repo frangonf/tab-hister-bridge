@@ -7,8 +7,12 @@ overrides:
   adm-zip@<0.6.1: ^0.6.1
   adm-zip@>=0.5.9 <=0.6.0: ^0.6.1
   ajv@>=7.0.0-alpha.0 <8.18.0: ^8.18.0
+  # cheerio-select and css-select 5 still request the older selector parser.
+  css-what@^6: 8.1.0
   esbuild@>=0.27.3 <0.28.1: ^0.28.1
   image-size@<=2.0.2: ^2.0.3
+  # web-ext uses multimatch 8, which still requests minimatch 10.
+  multimatch>minimatch: 11.0.12
   shell-quote@<=1.8.4: ^1.9.0
   shell-quote@>=1.1.0 <=1.8.3: ^1.8.4
   tmp@<0.2.6: ^0.2.6
