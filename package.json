@@ -17,17 +17,17 @@
     "backfill": "tsx scripts/backfill.ts"
   },
   "devDependencies": {
-    "@types/firefox-webext-browser": "^143.0.0",
-    "@types/node": "^26.6.1",
-    "happy-dom": "^20.14.5",
+    "@types/firefox-webext-browser": "^143.0.1",
+    "@types/node": "^26.6.11",
+    "happy-dom": "^21.0.4",
     "oxlint": "1.82.0",
     "oxlint-tsgolint": "7.0.2001",
     "prettier": "3.9.7",
     "tsup": "^8.5.1",
-    "tsx": "^4.23.13",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2",
-    "vitest": "^5.0.1",
-    "web-ext": "^10.6.0"
+    "vitest": "^5.1.2",
+    "web-ext": "^10.9.0"
   },
   "license": "MIT",
   "dependencies": {
