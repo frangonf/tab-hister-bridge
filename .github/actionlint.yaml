@@ -1,0 +1,5 @@
+# GitHub supports this hosted image; actionlint 1.7.12 predates its label.
+# Remove once actionlint includes ubuntu-26.04 in its built-in labels.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04

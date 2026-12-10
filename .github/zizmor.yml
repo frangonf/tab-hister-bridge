@@ -1,0 +1,2 @@
+# No workflow audit suppressions. Keep this file as the explicit project policy.
+rules: {}

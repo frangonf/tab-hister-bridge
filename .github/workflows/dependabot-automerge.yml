@@ -1,0 +1,105 @@
+name: Dependabot auto-merge
+
+# Patch and minor Dependabot updates merge on their own once the required
+# checks pass; major updates wait for a manual review.
+#
+# The ruleset requires branches to be up to date before merging, and
+# Dependabot only rebases on conflicts, so an auto-merge PR can sit behind
+# main forever. The scheduled job merges main into such PRs and dispatches CI
+# on them: pushes made with GITHUB_TOKEN start no workflows, but dispatches
+# do, and the dispatched run reports the required checks on the new head.
+# Merges made by auto-merge start no workflows either, which is why this runs
+# on a schedule rather than on push. Once updated this way, Dependabot stops
+# rebasing the PR; comment "@dependabot recreate" if it then needs a fresh one.
+
+on:
+  pull_request:
+  schedule:
+    - cron: "23 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  enable-auto-merge:
+    name: Enable auto-merge
+    if: github.event_name == 'pull_request' && github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: write # auto-merge merges the pull request into main
+      pull-requests: write # enable or disable auto-merge on the pull request
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_URL: ${{ github.event.pull_request.html_url }}
+    steps:
+      - name: Fetch Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      # Every dependency in the pull request must be a patch or minor bump.
+      # Below 1.0 a minor bump can break (and below 0.1 a patch bump can), so
+      # those wait for review too. Security updates carry no update-type in
+      # their metadata; fetch-metadata derives it from the versions instead.
+      - name: Enable auto-merge for patch and minor updates
+        env:
+          UPDATED_DEPENDENCIES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+        run: |
+          eligible=$(jq 'length > 0 and all(.[];
+            (.prevVersion | ltrimstr("v")) as $prev
+            | if ($prev | startswith("0.0.")) then false
+              elif ($prev | startswith("0.")) then .updateType == "version-update:semver-patch"
+              else .updateType == "version-update:semver-patch" or .updateType == "version-update:semver-minor"
+              end)' <<<"$UPDATED_DEPENDENCIES")
+          if [ "$eligible" = "true" ]; then
+            gh pr merge --auto --squash "$PR_URL"
+          elif [ "$(gh pr view "$PR_URL" --json autoMergeRequest --jq '.autoMergeRequest != null')" = "true" ]; then
+            # Dependabot updated the pull request in place into a larger bump.
+            echo "Not a patch or minor update: disabling auto-merge."
+            gh pr merge --disable-auto "$PR_URL"
+          else
+            echo "Not a patch or minor update: leaving it for manual review."
+          fi
+
+  update-behind:
+    name: Update Dependabot PRs behind main
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      actions: write # dispatch CI on the updated pull request branch
+      contents: write # merge main into the pull request branch
+      pull-requests: write # update the pull request branch
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      CI_WORKFLOW: ci.yml
+    steps:
+      - name: Update branches and dispatch CI
+        run: |
+          # Read the list on fd 3 so commands in the loop cannot consume it.
+          while read -r pr branch head base <&3; do
+            behind=$(gh api "repos/$GH_REPO/compare/$base...$head" --jq .behind_by)
+            if [ "$behind" -eq 0 ]; then
+              continue
+            fi
+            echo "#$pr is $behind commit(s) behind $base: updating."
+            if ! gh api -X PUT "repos/$GH_REPO/pulls/$pr/update-branch" -f expected_head_sha="$head" >/dev/null; then
+              echo "::warning::#$pr: could not update the branch (Dependabot rebases conflicts itself)."
+              continue
+            fi
+            # The update is asynchronous: wait for the new head before dispatching.
+            for _ in $(seq 30); do
+              if [ "$(gh pr view "$pr" --json headRefOid --jq .headRefOid)" != "$head" ]; then
+                break
+              fi
+              sleep 2
+            done
+            gh workflow run "$CI_WORKFLOW" --ref "$branch"
+          done 3< <(gh pr list --author app/dependabot --state open \
+            --json number,headRefName,headRefOid,baseRefName,autoMergeRequest \
+            --jq '.[] | select(.autoMergeRequest != null) | "\(.number) \(.headRefName) \(.headRefOid) \(.baseRefName)"')
