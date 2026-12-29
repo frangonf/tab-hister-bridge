@@ -77,6 +77,8 @@ const PACKAGE_IGNORES = [
   ".mise/**",
   "bin",
   "bin/**",
+  "patches",
+  "patches/**",
   "README.md",
   "AMO_SOURCE_README.md",
   "mise.toml",
@@ -182,6 +184,11 @@ export class Ci {
     ]) {
       container = container.withFile(`/app/${manifest}`, source.file(manifest));
     }
+    // pnpm install applies the patches listed in pnpm-workspace.yaml.
+    container = container.withDirectory(
+      "/app/patches",
+      source.directory("patches"),
+    );
 
     return container
       .withExec(["pnpm", "config", "set", "store-dir", "/pnpm-store"])
