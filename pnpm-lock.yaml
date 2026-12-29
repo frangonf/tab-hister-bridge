@@ -15,6 +15,7 @@ overrides:
   esbuild@>=0.27.3 <0.28.1: ^0.28.1
   image-size@<=2.0.2: ^2.0.3
   multimatch>minimatch: 11.0.12
+  node-forge@<1.5.0: ^1.5.0
   parse5@<8.1.1: ^8.1.1
   shell-quote@<=1.8.4: ^1.9.0
   shell-quote@>=1.1.0 <=1.8.3: ^1.8.4
