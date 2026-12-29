@@ -16,6 +16,8 @@ overrides:
   image-size@<=2.0.2: ^2.0.3
   # web-ext uses multimatch 8, which still requests minimatch 10.
   multimatch>minimatch: 11.0.12
+  # Lockfile updates otherwise resolve adbkit to a vulnerable node-forge.
+  node-forge@<1.5.0: ^1.5.0
   # cheerio 1.2 still requests parse5 7.
   parse5@<8.1.1: ^8.1.1
   shell-quote@<=1.8.4: ^1.9.0
